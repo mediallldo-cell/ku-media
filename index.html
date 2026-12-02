@@ -188,12 +188,7 @@ td,th{font-size:14px}
 .survey-share-qr{width:180px;height:180px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff}
 @media(max-width:650px){.survey-ratings{grid-template-columns:repeat(2,minmax(0,1fr))}.survey-chart-row{min-width:600px}.survey-chart-wrap{overflow:auto}}
 .privacy-content{line-height:1.8}.privacy-content h3{color:var(--navy);margin-top:18px}
-.loading-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#071a2d99;color:#fff;backdrop-filter:blur(2px)}
-.loading-overlay[hidden]{display:none}
-.loading-card{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:10px;background:#102d4f;box-shadow:0 12px 40px #0005}
-.loading-spinner{width:22px;height:22px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.loading-spinner{animation:none}}
-.privacy-content{line-height:1.8}.privacy-content h3{color:var(--navy);margin-top:18px}.loading-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#071a2d99;color:#fff;backdrop-filter:blur(2px)}.loading-overlay[hidden]{display:none}.loading-card{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:10px;background:#102d4f;box-shadow:0 12px 40px #0005}.loading-spinner{width:22px;height:22px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.loading-spinner{animation:none}}
+.privacy-content{line-height:1.8}.privacy-content h3{color:var(--navy);margin-top:18px}
 </style>
 <header><div class="brand"><div class="brand-logos"><img class="brand-logo-ku" src="assets/ku-symbol-white-transparent.png" alt="ตรามหาวิทยาลัยเกษตรศาสตร์"><img class="brand-logo-spro" src="assets/spro-logo.png" alt="โลโก้สำนักพัฒนาการเรียนรู้ตลอดชีวิต"></div><div><h1>แบบขอรับบริการ (ส.1)</h1><div class="sub">Audio Visual Services Request Form (S1)<br>ฝ่ายพัฒนาสื่อส่งเสริมการเรียนรู้ · สำนักพัฒนาการเรียนรู้ตลอดชีวิต มก.<br>โทร. 0 2942 8820 – 4 · ภายใน 61 1336-9 ต่อ 500 · <a href="http://www.llldo.ku.ac.th" style="color:inherit">http://www.llldo.ku.ac.th</a></div></div></div></header>
 <main class="wrap"><nav class="tabs" aria-label="เมนูหน้าเว็บ"><button class="tab active" data-tab="booking">📝 ยื่นคำขอใช้บริการ</button><button class="tab" data-tab="track">🔎 ติดตามคำขอ</button><button class="tab" data-tab="calendar">📅 ปฏิทินคิวบริการ</button><button class="tab" data-tab="portfolio"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px;margin-right:4px" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 20"></path></svg>คลังผลงาน</button><button class="tab" data-tab="survey">แบบประเมินความพึงพอใจ</button><button class="tab" data-tab="admin">🔐 เจ้าหน้าที่</button><button class="tab" data-tab="privacy">นโยบายความเป็นส่วนตัว</button></nav>
@@ -269,7 +264,6 @@ td,th{font-size:14px}
 <div id="portfolioImageModal" class="portfolio-image-modal hidden" role="dialog" aria-modal="true" aria-label="ดูภาพผลงาน" aria-hidden="true"><div class="portfolio-image-dialog"><button type="button" id="portfolioImageClose" class="portfolio-image-close" aria-label="ปิดภาพ">×</button><img id="portfolioModalImage" alt=""></div></div>
 <footer>ฝ่ายพัฒนาสื่อส่งเสริมการเรียนรู้ · สำนักพัฒนาการเรียนรู้ตลอดชีวิต · มหาวิทยาลัยเกษตรศาสตร์<br>ระบบคำขอใช้บริการผลิตและบริการสื่อ</footer></main>
 <div id="modal" class="modal hidden"><div class="dialog"><div id="modalBody"></div><div class="actions"><button class="btn-primary" id="modalClose">ปิดหน้าต่าง</button><button class="btn-light hidden" id="downloadPdf">ดาวน์โหลดสรุปคำขอ</button></div></div></div>
-<div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" hidden><div class="loading-card"><span class="loading-spinner" aria-hidden="true"></span><span id="loadingText">กำลังโหลดข้อมูล...</span></div></div>
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbx07u5bfdZDVbmAs3HjGCvbbWyruOPVoGR1fd-FT9UAZX1uU1J_yg6QjxdxSCYDPiSrVQ/exec';let currentRequest=null,adminData=[],adminEmails=[],adminPasswordSetupRequired=[],adminPasswordConfiguredEmails=[],portfolioData=[],adminToken=null,calendarRequest=0,adminCalendarRequest=0,portfolioImageTrigger=null,portfolioOrderSaving=false,approverSignatureDataUrl=null,isPrimaryAdmin=false,adminHeartbeatTimer=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -368,14 +362,10 @@ function makeId(){return String(Math.floor(Math.random()*900000)+100000)}
 function formObject(form){let o=Object.fromEntries(new FormData(form).entries());if(o.locationDetail)o.location+=': '+o.locationDetail.trim();delete o.locationDetail;o.services=$$('input[name=services]:checked').map(x=>x.value);o.serviceNames=o.services.map(id=>{const area=$('[data-area-for="'+id+'"]'),quantity=$('[data-quantity-for="'+id+'"]');return services[id]+(area?' ('+(Number(area.value)||1)+' ตร.ม.)':quantity?' ('+(Number(quantity.value)||1)+' ชิ้น)':'')});const printItems=o.services.filter(id=>portfolioCategoryByService[id]==='graphics').map(id=>{const area=$('[data-area-for="'+id+'"]'),quantity=$('[data-quantity-for="'+id+'"]');return services[id]+(area?' '+(Number(area.value)||1)+' ตร.ม.':quantity?' '+(Number(quantity.value)||1)+' ชิ้น':'')});o.graphicsDetails=[printItems.length?'รายการงานกราฟิก/สื่อสิ่งพิมพ์: '+printItems.join(', '):'',o.graphicsDetails?'รายละเอียดเพิ่มเติม: '+o.graphicsDetails:''].filter(Boolean).join('\\n');o.estimate=calc();o.status='Pending';o.createdAt=new Date().toISOString();return o}
 async function api(action,data={}){
   if(!API_URL)throw Error('ยังไม่ได้ตั้งค่า Google Apps Script API URL');
-  const overlay=$('#loadingOverlay'),text=$('#loadingText');
-  if(overlay){text.textContent='กำลังประมวลผลข้อมูล กรุณารอสักครู่';overlay.hidden=false}
-  try{
-    let r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...data})});
-    let j=await r.json();
-    if(!r.ok||j.error)throw Error(j.error||'เกิดข้อผิดพลาดในการเชื่อมต่อ');
-    return j;
-  }finally{if(overlay)overlay.hidden=true}
+  let r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...data})});
+  let j=await r.json();
+  if(!r.ok||j.error)throw Error(j.error||'เกิดข้อผิดพลาดในการเชื่อมต่อ');
+  return j;
 }
 $('#satisfactionSurveyForm').onsubmit=async event=>{
   event.preventDefault();
