@@ -189,6 +189,14 @@ td,th{font-size:14px}
 @media(max-width:650px){.survey-ratings{grid-template-columns:repeat(2,minmax(0,1fr))}.survey-chart-row{min-width:600px}.survey-chart-wrap{overflow:auto}}
 .privacy-content{line-height:1.8}.privacy-content h3{color:var(--navy);margin-top:18px}
 .privacy-content{line-height:1.8}.privacy-content h3{color:var(--navy);margin-top:18px}
+header{padding:28px clamp(16px,3vw,48px)}
+.wrap{width:100%;max-width:none;padding:0 clamp(16px,3vw,48px)}
+.loading-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:#071a2d99;color:#fff;backdrop-filter:blur(2px)}
+.loading-overlay[hidden]{display:none!important}
+.loading-card{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:10px;background:#102d4f;box-shadow:0 12px 40px #0005}
+.loading-spinner{width:22px;height:22px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.loading-spinner{animation:none}}
+@media(max-width:650px){header{padding:20px 14px}.wrap{padding:0 12px;margin:16px auto}}
 </style>
 <header><div class="brand"><div class="brand-logos"><img class="brand-logo-ku" src="assets/ku-symbol-white-transparent.png" alt="ตรามหาวิทยาลัยเกษตรศาสตร์"><img class="brand-logo-spro" src="assets/spro-logo.png" alt="โลโก้สำนักพัฒนาการเรียนรู้ตลอดชีวิต"></div><div><h1>แบบขอรับบริการ (ส.1)</h1><div class="sub">Audio Visual Services Request Form (S1)<br>ฝ่ายพัฒนาสื่อส่งเสริมการเรียนรู้ · สำนักพัฒนาการเรียนรู้ตลอดชีวิต มก.<br>โทร. 0 2942 8820 – 4 · ภายใน 61 1336-9 ต่อ 500 · <a href="http://www.llldo.ku.ac.th" style="color:inherit">http://www.llldo.ku.ac.th</a></div></div></div></header>
 <main class="wrap"><nav class="tabs" aria-label="เมนูหน้าเว็บ"><button class="tab active" data-tab="booking">📝 ยื่นคำขอใช้บริการ</button><button class="tab" data-tab="track">🔎 ติดตามคำขอ</button><button class="tab" data-tab="calendar">📅 ปฏิทินคิวบริการ</button><button class="tab" data-tab="portfolio"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px;margin-right:4px" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 20"></path></svg>คลังผลงาน</button><button class="tab" data-tab="survey">แบบประเมินความพึงพอใจ</button><button class="tab" data-tab="admin">🔐 เจ้าหน้าที่</button><button class="tab" data-tab="privacy">นโยบายความเป็นส่วนตัว</button></nav>
@@ -264,8 +272,9 @@ td,th{font-size:14px}
 <div id="portfolioImageModal" class="portfolio-image-modal hidden" role="dialog" aria-modal="true" aria-label="ดูภาพผลงาน" aria-hidden="true"><div class="portfolio-image-dialog"><button type="button" id="portfolioImageClose" class="portfolio-image-close" aria-label="ปิดภาพ">×</button><img id="portfolioModalImage" alt=""></div></div>
 <footer>ฝ่ายพัฒนาสื่อส่งเสริมการเรียนรู้ · สำนักพัฒนาการเรียนรู้ตลอดชีวิต · มหาวิทยาลัยเกษตรศาสตร์<br>ระบบคำขอใช้บริการผลิตและบริการสื่อ</footer></main>
 <div id="modal" class="modal hidden"><div class="dialog"><div id="modalBody"></div><div class="actions"><button class="btn-primary" id="modalClose">ปิดหน้าต่าง</button><button class="btn-light hidden" id="downloadPdf">ดาวน์โหลดสรุปคำขอ</button></div></div></div>
+<div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" hidden><div class="loading-card"><span class="loading-spinner" aria-hidden="true"></span><span id="loadingText">กำลังดำเนินการ กรุณารอสักครู่...</span></div></div>
 <script>
-const API_URL='https://script.google.com/macros/s/AKfycbx07u5bfdZDVbmAs3HjGCvbbWyruOPVoGR1fd-FT9UAZX1uU1J_yg6QjxdxSCYDPiSrVQ/exec';let currentRequest=null,adminData=[],adminEmails=[],adminPasswordSetupRequired=[],adminPasswordConfiguredEmails=[],portfolioData=[],adminToken=null,calendarRequest=0,adminCalendarRequest=0,portfolioImageTrigger=null,portfolioOrderSaving=false,approverSignatureDataUrl=null,isPrimaryAdmin=false,adminHeartbeatTimer=null;
+const API_URL='https://script.google.com/macros/s/AKfycbx07u5bfdZDVbmAs3HjGCvbbWyruOPVoGR1fd-FT9UAZX1uU1J_yg6QjxdxSCYDPiSrVQ/exec';let currentRequest=null,adminData=[],adminEmails=[],adminPasswordSetupRequired=[],adminPasswordConfiguredEmails=[],portfolioData=[],adminToken=null,calendarRequest=0,adminCalendarRequest=0,portfolioImageTrigger=null,portfolioOrderSaving=false,approverSignatureDataUrl=null,isPrimaryAdmin=false,adminHeartbeatTimer=null,apiLoadingEnabled=false,apiPendingCount=0,apiLoadingTimer=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const services={studio_pro:'Studio LLLdo Full HD',studio_basic:'Studio LLLdo',photo:'ห้องถ่ายภาพ STUDIO',audio:'บันทึกเสียงคำบรรยาย',single_cam:'ถ่ายทำนอกสถานที่ กล้องเดี่ยว',still_photo:'บันทึกภาพนิ่ง',ob2:'OB 2 กล้อง',ob3:'OB 3 กล้อง',live:'ถ่ายทอดสดออนไลน์',editing:'ตัดต่อวีดิทัศน์',e_poster:'ออกแบบกราฟิก e-Poster',poster_a0_lam:'พิมพ์โปสเตอร์ A0 เคลือบสติกเกอร์',poster_a0_plain:'พิมพ์โปสเตอร์ A0 ไม่เคลือบสติกเกอร์',poster_a1_lam:'พิมพ์โปสเตอร์ A1 เคลือบสติกเกอร์',poster_a1_plain:'พิมพ์โปสเตอร์ A1 ไม่เคลือบสติกเกอร์',poster_a2_lam:'พิมพ์โปสเตอร์ A2 เคลือบสติกเกอร์',poster_a2_plain:'พิมพ์โปสเตอร์ A2 ไม่เคลือบสติกเกอร์',vinyl_plain:'พิมพ์ป้ายไวนิล ไม่ซีลขอบ',vinyl_eyelet:'พิมพ์ป้ายไวนิล ซีลขอบและตอกตาไก่',sticker_basic:'สติกเกอร์ผิวด้าน-มัน',sticker_matte:'สติกเกอร์เคลือบด้าน',foam_3:'ติดสติกเกอร์ลงฟิวเจอร์บอร์ด 3 มม.',foam_4:'ติดสติกเกอร์ลงฟิวเจอร์บอร์ด 4 มม.',foam_5:'ติดสติกเกอร์ลงโฟมบอร์ด 5 มม.',plaswood_3:'ติดสติกเกอร์ลงพลาสวูด 3 มม.',plaswood_4:'ติดสติกเกอร์ลงพลาสวูด 4 มม.'};
 const portfolioCategories={studio:'ห้องสตูดิโอ (Studio LLLdo) · ชั้น 3 อาคารวิทยบริการ',location:'บันทึกภาพนอกสถานที่',livestream:'บริการถ่ายทอดสดออนไลน์ (Facebook Live / YouTube Live)',editing:'บริการตัดต่อวีดิทัศน์ (Video Editing)',graphics:'งานกราฟิกสื่อสิ่งพิมพ์'};
@@ -349,10 +358,11 @@ $$('.tab').forEach(button=>button.onclick=()=>activateTab_(button.dataset.tab));
 window.addEventListener('hashchange',()=>{const tabId=location.hash.slice(1);if(tabId)activateTab_(tabId,false)});
 const today=new Date();$('#serviceDate').min=new Date(today.getTime()+7*864e5).toISOString().slice(0,10);$('#calendarMonth').value=monthValue_(today);
 activateTab_((()=>{const sharedTab=location.hash.slice(1);if(sharedTab)return sharedTab;try{return localStorage.getItem('kuMediaActiveTab')||'booking'}catch(error){return 'booking'}})(),false);
+apiLoadingEnabled=true;
 $$('input[name=services],#hours,#photoDuration,#editMinutes,#singleDuration').forEach(x=>x.addEventListener('change',calc));
 $$('input[name=services]').forEach(x=>x.addEventListener('change',()=>{const quantity=$('[data-quantity-for="'+x.value+'"]'),area=$('[data-area-for="'+x.value+'"]'),field=quantity||area;if(field){const row=x.closest('.service'),dropdown=x.closest('.service-dropdown');row.classList.toggle('is-selected',x.checked);field.closest('.sqm-field').classList.toggle('hidden',!x.checked);if(quantity)quantity.required=x.checked;if(x.checked&&dropdown)dropdown.open=true}}));
 $$('[data-area-for],[data-quantity-for]').forEach(x=>{x.addEventListener('input',calc);x.addEventListener('click',e=>e.stopPropagation())});
-$('#bookingForm').addEventListener('reset',()=>setTimeout(()=>{$$('.sqm-field').forEach(field=>{field.classList.add('hidden');const quantity=field.querySelector('[data-quantity-for]');if(quantity)quantity.required=false});$$('.service.is-selected').forEach(row=>row.classList.remove('is-selected'));$('#locationDetailField').classList.add('hidden');$('#locationDetail').required=false;calc()},0));
+$('#bookingForm').addEventListener('reset',()=>setTimeout(()=>{$$('.sqm-field').forEach(field=>{field.classList.add('hidden');const quantity=field.querySelector('[data-quantity-for]');if(quantity)quantity.required=false});$$('.service.is-selected').forEach(row=>row.classList.remove('is-selected'));$$('.service-dropdown').forEach(dropdown=>dropdown.open=false);$('#locationDetailField').classList.add('hidden');$('#locationDetail').required=false;$('#taxFields').style.display='none';$('#submitStatus').classList.remove('error');$('#submitStatus').textContent='';calc()},0));
 $('#hours').oninput=calc;$('#editMinutes').oninput=calc;
 function calc(){let sum=0,notes=[];$$('input[name=services]:checked').forEach(x=>{let id=x.value,p=+x.dataset.price;if(x.dataset.unit==='hour'){let h=Math.max(1,Math.ceil(+$(' #hours'.trim()).value||1));sum+=id==='studio_pro'?5000+(h-1)*1000:id==='studio_basic'?3000+(h-1)*500:h*1000;if(id==='audio')notes.push('บันทึกเสียงคิดตามการประเมิน 350–1,000 บาท/ชม.')}else if(id==='photo')sum+=$('#photoDuration').value==='full'?3500:2000;else if(id==='single_cam')sum+=$('#singleDuration').value==='short'?5000:7000;else if(id==='editing')sum+=Math.max(1,+$('#editMinutes').value||1)*1000;else if(x.dataset.unit==='sqm'){const area=$('[data-area-for="'+id+'"]');sum+=p*Math.max(.1,Number(area&&area.value)||1)}else{sum+=p;if(id==='e_poster')notes.push('ค่าออกแบบ e-Poster ติดต่องานธุรการฝ่าย');if(id==='still_photo')notes.push('บันทึกภาพนิ่ง ราคาติดต่องานธุรการฝ่าย') }});$('#total').textContent=sum.toLocaleString('th-TH')+' บาท';$('#priceNote').textContent=(notes.length?notes.join(' · ')+' · ':'')+'ราคาประมาณการก่อนตรวจสอบโดยเจ้าหน้าที่ · เศษของชั่วโมงคิดเป็นหนึ่งชั่วโมง';return sum}calc();
 $('input[name=taxInvoice]').onchange=e=>$('#taxFields').style.display=e.target.checked?'grid':'none';
@@ -362,10 +372,26 @@ function makeId(){return 'LLLdo'+String(Math.floor(Math.random()*900000)+100000)
 function formObject(form){let o=Object.fromEntries(new FormData(form).entries());if(o.locationDetail)o.location+=': '+o.locationDetail.trim();delete o.locationDetail;o.services=$$('input[name=services]:checked').map(x=>x.value);o.serviceNames=o.services.map(id=>{const area=$('[data-area-for="'+id+'"]'),quantity=$('[data-quantity-for="'+id+'"]');return services[id]+(area?' ('+(Number(area.value)||1)+' ตร.ม.)':quantity?' ('+(Number(quantity.value)||1)+' ชิ้น)':'')});const printItems=o.services.filter(id=>portfolioCategoryByService[id]==='graphics').map(id=>{const area=$('[data-area-for="'+id+'"]'),quantity=$('[data-quantity-for="'+id+'"]');return services[id]+(area?' '+(Number(area.value)||1)+' ตร.ม.':quantity?' '+(Number(quantity.value)||1)+' ชิ้น':'')});o.graphicsDetails=[printItems.length?'รายการงานกราฟิก/สื่อสิ่งพิมพ์: '+printItems.join(', '):'',o.graphicsDetails?'รายละเอียดเพิ่มเติม: '+o.graphicsDetails:''].filter(Boolean).join('\\n');o.estimate=calc();o.status='Pending';o.createdAt=new Date().toISOString();return o}
 async function api(action,data={}){
   if(!API_URL)throw Error('ยังไม่ได้ตั้งค่า Google Apps Script API URL');
-  let r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...data})});
-  let j=await r.json();
-  if(!r.ok||j.error)throw Error(j.error||'เกิดข้อผิดพลาดในการเชื่อมต่อ');
-  return j;
+  const showLoading=apiLoadingEnabled&&action!=='adminHeartbeat';
+  if(showLoading){
+    apiPendingCount++;
+    if(apiPendingCount===1){
+      const loadingText=$('#loadingText');
+      loadingText.textContent=action==='createBooking'?'กำลังส่งคำขอ กรุณารอสักครู่...':'กำลังประมวลผล กรุณารอสักครู่...';
+      apiLoadingTimer=setTimeout(()=>{$('#loadingOverlay').hidden=false},250);
+    }
+  }
+  try{
+    let r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...data})});
+    let j=await r.json();
+    if(!r.ok||j.error)throw Error(j.error||'เกิดข้อผิดพลาดในการเชื่อมต่อ');
+    return j;
+  }finally{
+    if(showLoading){
+      apiPendingCount--;
+      if(apiPendingCount===0){clearTimeout(apiLoadingTimer);$('#loadingOverlay').hidden=true}
+    }
+  }
 }
 $('#satisfactionSurveyForm').onsubmit=async event=>{
   event.preventDefault();
@@ -393,7 +419,7 @@ $('#bookingForm').onsubmit=async e=>{
   const slowNotice=setTimeout(()=>{submitStatus.textContent='ระบบกำลังบันทึกข้อมูล อาจใช้เวลาสักครู่ กรุณาอย่าปิดหน้านี้'},4000);
   try{
     const res=await api('createBooking',{booking:d});d.id=res.id||d.id;d.emailSent=res.emailSent;
-    submitStatus.textContent='บันทึกคำขอเรียบร้อยแล้ว';sound(true);
+    f.reset();submitStatus.textContent='บันทึกคำขอเรียบร้อยแล้ว';sound(true);
     showModal('<h2>🎉 ส่งคำขอเรียบร้อยแล้ว</h2><p>รหัสคำขอของคุณ</p><h2 style="letter-spacing:1px">'+escapeHtmlClient(d.id)+'</h2><p>สถานะ: <span class="status">'+statusLabels.Pending+'</span></p><p class="muted">การแจ้งเตือนอีเมล: '+(res.emailSent?'ส่งแล้ว':'ระบบรับคำขอแล้ว และจะส่งอีเมลเมื่อดำเนินการเสร็จ')+'</p><p>เก็บรหัสคำขอนี้ไว้สำหรับติดตามสถานะ</p>',true);
   }catch(err){
     submitStatus.classList.add('error');submitStatus.textContent='ส่งคำขอไม่สำเร็จ กรุณาตรวจสอบข้อความแจ้งเตือน';
